@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>아침 주식 브리핑</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#f3f6fa;color:#14243a;font-size:19px;line-height:1.55}
+header{background:#17365d;color:white;padding:28px 20px}h1{margin:0;font-size:32px}header p{margin:6px 0 0;opacity:.9}
+main{max-width:760px;margin:auto;padding:18px}.card{background:white;border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:0 2px 10px #0001}h2{margin:0 0 12px;font-size:24px}.muted{color:#64748b;font-size:16px}.row{display:flex;gap:10px}input,select{flex:1;min-width:0;padding:13px;border:1px solid #cbd5e1;border-radius:12px;font-size:18px}button{border:0;border-radius:12px;padding:13px 18px;background:#2563eb;color:white;font-size:18px;font-weight:700}button.secondary{background:#e2e8f0;color:#14243a}li{margin:10px 0}.stock{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e5e7eb;padding:12px 0}.stock button{padding:8px 12px;font-size:15px}.badge{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:3px 10px;font-size:15px;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>아침 주식 브리핑</h1><p id="today"></p></header>
+<main>
+<section class="card"><h2>오늘의 시장</h2><p><span class="badge">예시 화면</span></p><ul><li>미국 증시와 한국 증시의 전일 흐름을 여기에 표시합니다.</li><li>환율·금리·원자재에서 중요한 변화만 골라 보여줍니다.</li><li>관심 종목에 큰 움직임이 있으면 먼저 알려줍니다.</li></ul><p class="muted">실제 데이터 연결은 다음 단계에서 붙입니다. 투자 권유가 아닌 정보 확인용입니다.</p></section>
+<section class="card"><h2>관심 종목</h2><div class="row"><input id="name" placeholder="종목명 예: 삼성전자" aria-label="종목명"><button id="add">추가</button></div><div id="list"></div></section>
+<section class="card"><h2>알림 설정</h2><label>브리핑 시간 <input id="time" type="time" value="07:30"></label><p></p><label>큰 움직임 기준 <select id="threshold"><option value="2">2% 이상</option><option value="3" selected>3% 이상</option><option value="5">5% 이상</option></select></label><p></p><button id="notify">알림 허용하고 테스트하기</button><p class="muted" id="status"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);$('today').textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full'}).format(new Date());
+let stocks=JSON.parse(localStorage.getItem('stocks')||'["통신 · SK텔레콤 (017670)","통신 · KT (030200)","통신 · LG유플러스 (032640)","로봇 · 레인보우로보틱스 (277810)","로봇 · 두산로보틱스 (454910)","로봇 · 로보티즈 (108490)","보안 · 안랩 (053800)","보안 · 지니언스 (263860)","보안 · 윈스 (136540)","소프트웨어 · NAVER (035420)","소프트웨어 · 카카오 (035720)","소프트웨어 · 더존비즈온 (012510)"]');
+function render(){localStorage.setItem('stocks',JSON.stringify(stocks));$('list').innerHTML=stocks.length?stocks.map((s,i)=>`<div class="stock"><strong>${s}</strong><button class="secondary" data-i="${i}">삭제</button></div>`).join(''):'<p class="muted">아직 관심 종목이 없습니다.</p>';document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{stocks.splice(+b.dataset.i,1);render()})}
+$('add').onclick=()=>{const v=$('name').value.trim();if(v&&!stocks.includes(v)){stocks.push(v);$('name').value='';render()}};$('name').onkeydown=e=>{if(e.key==='Enter')$('add').click()};render();
+for(const id of ['time','threshold']){const saved=localStorage.getItem(id);if(saved)$(id).value=saved;$(id).onchange=()=>localStorage.setItem(id,$(id).value)}
+$('notify').onclick=async()=>{if(!('Notification'in window)){$('status').textContent='이 브라우저는 알림을 지원하지 않습니다.';return}const p=await Notification.requestPermission();$('status').textContent=p==='granted'?'알림이 허용됐습니다.':'알림이 허용되지 않았습니다.';if(p==='granted')new Notification('아침 주식 브리핑',{body:'알림 테스트입니다.'})};
+</script>
+</body></html>
